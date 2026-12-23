@@ -20,8 +20,6 @@ app.use(express.json());
 const PORT = process.env.PORT;
 const MONGODB_URL = process.env.MONGODB_URL;
 
-console.log("MONGODB_URL ::::", MONGODB_URL);
-
 mongoose
   .connect(MONGODB_URL)
   .then(() => {
@@ -40,9 +38,7 @@ app.get("/", (req, res) => {
 app.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
-    console.log(">>>>", email, password);
     const userExist = await User.findOne({ email });
-    console.log("userExist ::::", userExist);
     if (!userExist) {
       return res.status(401).json({ message: "User not exist!" });
     }
@@ -53,7 +49,6 @@ app.post("/login", async (req, res) => {
     if (!passwordCompare) {
       return res.status(401).json({ message: "Password not valid!" });
     }
-    console.log("Password compare ::", passwordCompare);
     return res.json({ message: "User login successfully!" });
   } catch (error) {
     res.status(500).json({ error });
@@ -74,6 +69,37 @@ app.post("/register", async (req, res) => {
     };
     const user = await User.create(result);
     return res.json({ message: "User created", user });
+  } catch (error) {
+    res.status(500).json({ error });
+  }
+});
+
+app.get("/users", async (req, res) => {
+  try {
+    const users = await User.find();
+    return res.json({ users });
+  } catch (error) {
+    res.status(500).json({ error });
+  }
+});
+
+app.put("/users", async (req, res) => {
+  try {
+    console.log(">>>>>>>> Update ::::", req.body);
+    const { _id, username } = req.body;
+    await User.findByIdAndUpdate({ _id }, { username });
+    return res.json({ message: "User updated!" });
+  } catch (error) {
+    res.status(500).json({ error });
+  }
+});
+
+app.delete("/users/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log(">>>>>>>> Delete ::::", id);
+    await User.findByIdAndDelete({ _id: id });
+    return res.json({ message: "User Deleted!" });
   } catch (error) {
     res.status(500).json({ error });
   }
